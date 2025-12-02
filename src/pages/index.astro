@@ -1,0 +1,54 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+
+// Server-side fetch in Astro (runs at build time or request time depending on output mode)
+// For client-side interaction, we'd use a React component with useEffect.
+// Here we'll just demonstrate the layout and components.
+---
+
+<Layout title="Rust + Astro Starter">
+	<main class="container mx-auto py-10">
+		<div class="flex flex-col items-center justify-center space-y-8">
+			<h1 class="text-4xl font-bold tracking-tight">Rust + Astro Starter</h1>
+			
+			<Card className="w-[350px]">
+				<CardHeader>
+					<CardTitle>Backend Status</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<p class="text-muted-foreground mb-4">
+						Click the button below to check the API health status.
+					</p>
+                    <div id="status-result" class="text-sm font-mono bg-muted p-2 rounded hidden"></div>
+				</CardContent>
+				<CardFooter>
+					<Button id="check-health">Check Health</Button>
+				</CardFooter>
+			</Card>
+		</div>
+	</main>
+</Layout>
+
+<script>
+    const button = document.getElementById('check-health');
+    const resultDiv = document.getElementById('status-result');
+
+    button?.addEventListener('click', async () => {
+        try {
+            const response = await fetch('/api/health');
+            const data = await response.json();
+            if (resultDiv) {
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.classList.remove('hidden');
+            }
+        } catch (error) {
+            console.error('Error fetching health:', error);
+            if (resultDiv) {
+                resultDiv.textContent = 'Error fetching API';
+                resultDiv.classList.remove('hidden');
+            }
+        }
+    });
+</script>
